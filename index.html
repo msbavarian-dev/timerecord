@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stundenzettel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<title>Stundenzettel</title>
+</head>
+<body>
+
+<div class="sticky">
+  <header class="top">
+    <button id="prev" class="icon" aria-label="Vorheriger Monat">&#8249;</button>
+    <h1 id="monthTitle"></h1>
+    <button id="next" class="icon" aria-label="Nächster Monat">&#8250;</button>
+    <button id="btnSettings" class="icon" aria-label="Einstellungen">&#9881;</button>
+  </header>
+  <section id="summary" class="summary" aria-label="Monatssumme"></section>
+</div>
+
+<main id="days" class="days"></main>
+
+<footer class="bottom">
+  <button id="btnExport" class="primary">Monat abschließen &amp; PDF</button>
+</footer>
+
+<!-- Tag bearbeiten -->
+<dialog id="dlgDay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button type="button" class="link" data-close="dlgDay">Abbrechen</button>
+      <h2 id="dayTitle"></h2>
+      <button type="button" id="daySave" class="link strong">Speichern</button>
+    </div>
+    <div class="sheet-body">
+      <div id="dayHol" class="holnote hidden"></div>
+
+      <div class="seg" role="radiogroup" aria-label="Art">
+        <label><input type="radio" name="typ" value="arbeit" checked><span>Arbeit</span></label>
+        <label><input type="radio" name="typ" value="urlaub"><span>Urlaub</span></label>
+        <label><input type="radio" name="typ" value="krank"><span>Krank</span></label>
+      </div>
+
+      <div id="workFields" class="stack">
+        <div class="inline">
+          <label class="field">Beginn (Uhrzeit)<input type="time" id="fBeginn"></label>
+          <button type="button" class="chip" data-now="fBeginn">Jetzt</button>
+        </div>
+
+        <div class="field">
+          <label for="fPause">Pause (Minuten)</label>
+          <div class="inline">
+            <input type="number" id="fPause" inputmode="numeric" min="0" max="600" step="5" placeholder="0">
+          </div>
+          <div class="chips" id="pauseChips">
+            <button type="button" class="chip" data-min="0">0</button>
+            <button type="button" class="chip" data-min="15">15</button>
+            <button type="button" class="chip" data-min="30">30</button>
+            <button type="button" class="chip" data-min="45">45</button>
+            <button type="button" class="chip" data-min="60">60</button>
+            <button type="button" class="chip" data-min="90">90</button>
+          </div>
+        </div>
+
+        <div class="inline">
+          <label class="field">Ende (Uhrzeit)<input type="time" id="fEnde"></label>
+          <button type="button" class="chip" data-now="fEnde">Jetzt</button>
+        </div>
+
+        <div id="calc" class="calc"></div>
+      </div>
+
+      <label class="field">Tätigkeiten
+        <input type="text" id="fTaet" list="taetList" maxlength="140" autocomplete="off" placeholder="z. B. Milchsammeltour">
+      </label>
+      <datalist id="taetList"></datalist>
+
+      <label class="check"><input type="checkbox" id="fFeiertag"> Feiertag (Stunden zählen als Feiertagsstunden)</label>
+
+      <div class="btnrow">
+        <button type="button" id="btnCopyPrev" class="btn">Wie letzter Arbeitstag</button>
+        <button type="button" id="btnDelete" class="btn danger">Eintrag löschen</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Monat abschließen -->
+<dialog id="dlgExport">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button type="button" class="link" data-close="dlgExport">Zurück</button>
+      <h2 id="exportTitle">Monat abschließen</h2>
+      <span class="spacer"></span>
+    </div>
+    <div class="sheet-body">
+      <div id="exportWarn" class="card warn hidden"></div>
+
+      <div class="card">
+        <h3>Werte für das Blatt</h3>
+        <div class="grid2">
+          <label class="field">Summe (Std.)<input type="text" inputmode="decimal" data-ov="summe"></label>
+          <label class="field">Gearbeitete Tage<input type="text" inputmode="numeric" data-ov="tage"></label>
+          <label class="field">Sonntagsstd.<input type="text" inputmode="decimal" data-ov="sonntag"></label>
+          <label class="field">Feiertagsstd.<input type="text" inputmode="decimal" data-ov="feiertag"></label>
+          <label class="field">Genommener Urlaub (Tage)<input type="text" inputmode="decimal" data-ov="urlaub"></label>
+        </div>
+        <p class="hint">Die Werte werden aus deinen Einträgen berechnet. Du kannst sie hier ändern.</p>
+        <button type="button" id="btnRecalc" class="btn">Neu berechnen</button>
+      </div>
+
+      <div class="card">
+        <h3>Unterschrift des Arbeitnehmers</h3>
+        <div class="sigwrap">
+          <canvas id="sig" aria-label="Unterschriftsfeld"></canvas>
+          <div class="sigline"></div>
+        </div>
+        <div class="inline">
+          <label class="field">Datum<input type="date" id="fSignDate"></label>
+          <button type="button" id="btnSigClear" class="chip">Unterschrift löschen</button>
+        </div>
+        <p class="hint">Mit dem Finger im Feld unterschreiben. Die Zeile für den Arbeitgeber bleibt leer.</p>
+      </div>
+
+      <div class="stack">
+        <button type="button" id="btnShare" class="btn primary-btn">PDF senden</button>
+        <div class="btnrow">
+          <button type="button" id="btnPreview" class="btn">Ansehen</button>
+          <button type="button" id="btnDownload" class="btn">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Einstellungen -->
+<dialog id="dlgSettings">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button type="button" class="link strong" data-close="dlgSettings">Fertig</button>
+      <h2>Einstellungen</h2>
+      <span class="spacer"></span>
+    </div>
+    <div class="sheet-body">
+      <div id="setupHint" class="card warn hidden">
+        <h3>Willkommen!</h3>
+        <p class="hint">Bitte trage einmalig deinen Namen und die Firma ein. Beides steht dann oben auf dem Stundenzettel.</p>
+      </div>
+      <div class="card">
+        <label class="field">Name des Mitarbeiters<input type="text" id="sName" autocomplete="name"></label>
+        <label class="field">Firma<input type="text" id="sFirma"></label>
+      </div>
+
+      <div class="card">
+        <h3>Feiertage (Bayern)</h3>
+        <label class="check"><input type="checkbox" id="sMariae"> Mariä Himmelfahrt (15.08.) – gilt in Gemeinden mit überwiegend katholischer Bevölkerung</label>
+        <label class="check"><input type="checkbox" id="sFriedensfest"> Augsburger Friedensfest (08.08.) – nur Stadt Augsburg</label>
+        <p class="hint">Einzelne Tage kannst du im Tag selbst als Feiertag an- oder abhaken.</p>
+      </div>
+
+      <div class="card">
+        <h3>Datensicherung</h3>
+        <p class="hint">Alle Daten liegen nur auf diesem Handy im Browser. Bitte ab und zu sichern.</p>
+        <div class="btnrow">
+          <button type="button" id="btnBackup" class="btn">Sicherung erstellen</button>
+          <button type="button" id="btnRestore" class="btn">Sicherung laden</button>
+        </div>
+        <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
