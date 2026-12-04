@@ -27,54 +27,54 @@
 
 <div class="sticky">
   <header class="top">
-    <button id="prev" class="icon" aria-label="Vorheriger Monat">&#8249;</button>
+    <button id="prev" class="icon" aria-label="Vorheriger Monat" data-i18n-aria="prevMonth">&#8249;</button>
     <h1 id="monthTitle"></h1>
-    <button id="next" class="icon" aria-label="Nächster Monat">&#8250;</button>
-    <button id="btnTheme" class="icon" aria-label="Dunkelmodus" aria-pressed="false">
+    <button id="next" class="icon" aria-label="Nächster Monat" data-i18n-aria="nextMonth">&#8250;</button>
+    <button id="btnTheme" class="icon" aria-label="Dunkelmodus" data-i18n-aria="darkMode" aria-pressed="false">
       <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"/></svg>
       <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
     </button>
-    <button id="btnSettings" class="icon" aria-label="Einstellungen">&#9881;</button>
+    <button id="btnSettings" class="icon" aria-label="Einstellungen" data-i18n-aria="settings">&#9881;</button>
   </header>
-  <section id="summary" class="summary" aria-label="Monatssumme"></section>
+  <section id="summary" class="summary" aria-label="Monatssumme" data-i18n-aria="monthSummary"></section>
   <div id="backupHint" class="backuphint hidden" role="status">
     <span id="backupHintText"></span>
-    <button type="button" id="btnBackupHint" class="chip">Jetzt sichern</button>
+    <button type="button" id="btnBackupHint" class="chip" data-i18n="backupNow">Jetzt sichern</button>
   </div>
 </div>
 
 <main id="days" class="days"></main>
 
 <footer class="bottom">
-  <button id="btnExport" class="primary">Monat abschließen &amp; PDF</button>
+  <button id="btnExport" class="primary" data-i18n="closeMonth">Monat abschließen &amp; PDF</button>
 </footer>
 
 <!-- Tag bearbeiten -->
 <dialog id="dlgDay">
   <div class="sheet">
     <div class="sheet-head">
-      <button type="button" class="link" data-close="dlgDay">Abbrechen</button>
+      <button type="button" class="link" data-close="dlgDay" data-i18n="cancel">Abbrechen</button>
       <h2 id="dayTitle"></h2>
-      <button type="button" id="daySave" class="link strong">Speichern</button>
+      <button type="button" id="daySave" class="link strong" data-i18n="save">Speichern</button>
     </div>
     <div class="sheet-body">
       <div id="dayHol" class="holnote hidden"></div>
 
-      <div class="seg" role="radiogroup" aria-label="Art">
-        <label><input type="radio" name="typ" value="arbeit" checked><span>Arbeit</span></label>
-        <label><input type="radio" name="typ" value="urlaub"><span>Urlaub</span></label>
-        <label><input type="radio" name="typ" value="krank"><span>Abwesend</span></label>
+      <div class="seg" role="radiogroup" aria-label="Art" data-i18n-aria="dayType">
+        <label><input type="radio" name="typ" value="arbeit" checked><span data-i18n="typArbeit">Arbeit</span></label>
+        <label><input type="radio" name="typ" value="urlaub"><span data-i18n="typUrlaub">Urlaub</span></label>
+        <label><input type="radio" name="typ" value="krank"><span data-i18n="typKrank">Abwesend</span></label>
       </div>
 
       <div id="workFields" class="stack">
         <div class="inline">
-          <label class="field">Beginn (Uhrzeit)<input type="text" id="fBeginn" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
-          <button type="button" class="chip" data-now="fBeginn">Jetzt</button>
-          <button type="button" class="chip clr" data-clear="fBeginn" aria-label="Beginn leeren">&#10005;</button>
+          <label class="field"><span data-i18n="startTime">Beginn (Uhrzeit)</span><input type="text" id="fBeginn" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
+          <button type="button" class="chip" data-now="fBeginn" data-i18n="now">Jetzt</button>
+          <button type="button" class="chip clr" data-clear="fBeginn" aria-label="Beginn leeren" data-i18n-aria="clearStart">&#10005;</button>
         </div>
 
         <div class="field">
-          <label for="fPause">Pause (Minuten)</label>
+          <label for="fPause" data-i18n="breakMinutes">Pause (Minuten)</label>
           <div class="inline">
             <input type="number" id="fPause" inputmode="numeric" min="0" max="600" step="5" placeholder="0">
           </div>
@@ -89,24 +89,24 @@
         </div>
 
         <div class="inline">
-          <label class="field">Ende (Uhrzeit)<input type="text" id="fEnde" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
-          <button type="button" class="chip" data-now="fEnde">Jetzt</button>
-          <button type="button" class="chip clr" data-clear="fEnde" aria-label="Ende leeren">&#10005;</button>
+          <label class="field"><span data-i18n="endTime">Ende (Uhrzeit)</span><input type="text" id="fEnde" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
+          <button type="button" class="chip" data-now="fEnde" data-i18n="now">Jetzt</button>
+          <button type="button" class="chip clr" data-clear="fEnde" aria-label="Ende leeren" data-i18n-aria="clearEnd">&#10005;</button>
         </div>
 
         <div id="calc" class="calc"></div>
       </div>
 
-      <label class="field">Bemerkung
+      <label class="field"><span data-i18n="note">Bemerkung</span>
         <input type="text" id="fTaet" list="taetList" maxlength="140" autocomplete="off">
       </label>
       <datalist id="taetList"></datalist>
 
-      <label class="check"><input type="checkbox" id="fFeiertag"> Feiertag (Stunden zählen als Feiertagsstunden)</label>
+      <label class="check"><input type="checkbox" id="fFeiertag"> <span data-i18n="holidayCheck">Feiertag (Stunden zählen als Feiertagsstunden)</span></label>
 
       <div class="btnrow">
-        <button type="button" id="btnCopyPrev" class="btn">Wie letzter Arbeitstag</button>
-        <button type="button" id="btnDelete" class="btn danger">Eintrag löschen</button>
+        <button type="button" id="btnCopyPrev" class="btn" data-i18n="copyPrev">Wie letzter Arbeitstag</button>
+        <button type="button" id="btnDelete" class="btn danger" data-i18n="deleteEntry">Eintrag löschen</button>
       </div>
     </div>
   </div>
@@ -115,19 +115,19 @@
 <!-- Uhrzeit wählen (eigene Auswahl statt des Android-Dialogs) -->
 <dialog id="dlgTime" class="tp" aria-labelledby="tpTitle">
   <div class="tp-body">
-    <div class="tp-head" id="tpTitle">Uhrzeit auswählen</div>
+    <div class="tp-head" id="tpTitle" data-i18n="selectTime">Uhrzeit auswählen</div>
     <div class="tp-display">
-      <button type="button" class="tp-box" id="tpH" aria-label="Stunden wählen">00</button>
+      <button type="button" class="tp-box" id="tpH" aria-label="Stunden wählen" data-i18n-aria="selectHours">00</button>
       <span class="tp-colon" aria-hidden="true">:</span>
-      <button type="button" class="tp-box" id="tpM" aria-label="Minuten wählen">00</button>
+      <button type="button" class="tp-box" id="tpM" aria-label="Minuten wählen" data-i18n-aria="selectMinutes">00</button>
     </div>
     <div class="tp-dial" id="tpDial" tabindex="0" role="slider">
       <svg viewBox="0 0 256 256" aria-hidden="true"></svg>
     </div>
   </div>
   <div class="tp-actions">
-    <button type="button" class="tp-btn" id="tpCancel">Abbrechen</button>
-    <button type="button" class="tp-btn" id="tpOk">OK</button>
+    <button type="button" class="tp-btn" id="tpCancel" data-i18n="cancel">Abbrechen</button>
+    <button type="button" class="tp-btn" id="tpOk" data-i18n="ok">OK</button>
   </div>
 </dialog>
 
@@ -135,7 +135,7 @@
 <dialog id="dlgExport">
   <div class="sheet">
     <div class="sheet-head">
-      <button type="button" class="link" data-close="dlgExport">Zurück</button>
+      <button type="button" class="link" data-close="dlgExport" data-i18n="back">Zurück</button>
       <h2 id="exportTitle">Monat abschließen</h2>
       <span class="spacer"></span>
     </div>
@@ -143,43 +143,43 @@
       <div id="exportWarn" class="card warn hidden"></div>
 
       <div class="card">
-        <h3>Werte für das Blatt</h3>
+        <h3 data-i18n="sheetValues">Werte für das Blatt</h3>
         <div class="grid2">
-          <label class="field">Summe (Std.)<input type="text" inputmode="decimal" data-ov="summe"></label>
-          <label class="field">Gearbeitete Tage<input type="text" inputmode="numeric" data-ov="tage"></label>
-          <label class="field">Sonntagsstd.<input type="text" inputmode="decimal" data-ov="sonntag"></label>
-          <label class="field">Feiertagsstd.<input type="text" inputmode="decimal" data-ov="feiertag"></label>
-          <label class="field">Genommener Urlaub (Tage)<input type="text" inputmode="decimal" data-ov="urlaub"></label>
+          <label class="field"><span data-i18n="ovSummeField">Summe (Std.)</span><input type="text" inputmode="decimal" data-ov="summe"></label>
+          <label class="field"><span data-i18n="ovTageField">Gearbeitete Tage</span><input type="text" inputmode="numeric" data-ov="tage"></label>
+          <label class="field"><span data-i18n="ovSonntagField">Sonntagsstd.</span><input type="text" inputmode="decimal" data-ov="sonntag"></label>
+          <label class="field"><span data-i18n="ovFeiertagField">Feiertagsstd.</span><input type="text" inputmode="decimal" data-ov="feiertag"></label>
+          <label class="field"><span data-i18n="ovUrlaubField">Genommener Urlaub (Tage)</span><input type="text" inputmode="decimal" data-ov="urlaub"></label>
         </div>
-        <p class="hint">Die Werte werden aus deinen Einträgen berechnet. Du kannst sie hier ändern.</p>
-        <button type="button" id="btnRecalc" class="btn">Neu berechnen</button>
+        <p class="hint" data-i18n="ovHint">Die Werte werden aus deinen Einträgen berechnet. Du kannst sie hier ändern.</p>
+        <button type="button" id="btnRecalc" class="btn" data-i18n="recalc">Neu berechnen</button>
       </div>
 
       <div class="card">
-        <h3>Unterschrift des Arbeitnehmers</h3>
+        <h3 data-i18n="employeeSignature">Unterschrift des Arbeitnehmers</h3>
         <div class="sigwrap">
-          <canvas id="sig" aria-label="Unterschriftsfeld"></canvas>
+          <canvas id="sig" aria-label="Unterschriftsfeld" data-i18n-aria="signatureField"></canvas>
           <div class="sigline"></div>
         </div>
         <div class="inline">
-          <label class="field">Datum<input type="date" id="fSignDate"></label>
-          <button type="button" id="btnSigClear" class="chip">Unterschrift löschen</button>
+          <label class="field"><span data-i18n="date">Datum</span><input type="date" id="fSignDate"></label>
+          <button type="button" id="btnSigClear" class="chip" data-i18n="clearSignature">Unterschrift löschen</button>
         </div>
-        <p class="hint">Mit dem Finger im Feld unterschreiben. Die Zeile für den Arbeitgeber bleibt leer.</p>
+        <p class="hint" data-i18n="signHint">Mit dem Finger im Feld unterschreiben. Die Zeile für den Arbeitgeber bleibt leer.</p>
       </div>
 
       <div class="stack">
-        <button type="button" id="btnShare" class="btn primary-btn">PDF senden</button>
+        <button type="button" id="btnShare" class="btn primary-btn" data-i18n="sendPdf">PDF senden</button>
         <div class="btnrow">
-          <button type="button" id="btnPreview" class="btn">Ansehen</button>
-          <button type="button" id="btnDownload" class="btn">Speichern</button>
+          <button type="button" id="btnPreview" class="btn" data-i18n="view">Ansehen</button>
+          <button type="button" id="btnDownload" class="btn" data-i18n="save">Speichern</button>
         </div>
       </div>
 
       <div id="exportBackup" class="card hidden">
-        <h3>Daten sichern</h3>
-        <p class="hint">Der Monat ist verschickt. Speichere jetzt auch eine Sicherung deiner Daten auf dem Handy.</p>
-        <button type="button" id="btnExportBackup" class="btn">Sicherung speichern</button>
+        <h3 data-i18n="backupData">Daten sichern</h3>
+        <p class="hint" data-i18n="backupAfterSend">Der Monat ist verschickt. Speichere jetzt auch eine Sicherung deiner Daten auf dem Handy.</p>
+        <button type="button" id="btnExportBackup" class="btn" data-i18n="saveBackup">Sicherung speichern</button>
       </div>
     </div>
   </div>
@@ -189,43 +189,53 @@
 <dialog id="dlgSettings">
   <div class="sheet">
     <div class="sheet-head">
-      <button type="button" class="link strong" data-close="dlgSettings">Fertig</button>
-      <h2>Einstellungen</h2>
+      <button type="button" class="link strong" data-close="dlgSettings" data-i18n="done">Fertig</button>
+      <h2 data-i18n="settings">Einstellungen</h2>
       <span class="spacer"></span>
     </div>
     <div class="sheet-body">
+      <!-- Sprache: Überschrift bewusst in allen drei Sprachen, damit man sie immer findet -->
+      <div class="card">
+        <h3>Sprache · Language · Jazyk</h3>
+        <div class="seg" role="radiogroup" aria-label="Sprache · Language · Jazyk">
+          <label><input type="radio" name="lang" value="de" checked><span lang="de">Deutsch</span></label>
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+          <label><input type="radio" name="lang" value="cs"><span lang="cs">Čeština</span></label>
+        </div>
+      </div>
       <div id="setupHint" class="card warn hidden">
-        <h3>Willkommen!</h3>
-        <p class="hint">Bitte trage einmalig deinen Namen und die Firma ein. Beides steht dann oben auf dem Stundenzettel.</p>
+        <h3 data-i18n="welcome">Willkommen!</h3>
+        <p class="hint" data-i18n="welcomeHint">Bitte trage einmalig deinen Namen und die Firma ein. Beides steht dann oben auf dem Stundenzettel.</p>
       </div>
       <div class="card">
-        <label class="field">Name des Mitarbeiters<input type="text" id="sName" autocomplete="name"></label>
-        <label class="field">Firma<input type="text" id="sFirma"></label>
-      </div>
-
-      <div class="card">
-        <h3>Feiertage (Bayern)</h3>
-        <label class="check"><input type="checkbox" id="sMariae"> Mariä Himmelfahrt (15.08.) – gilt in Gemeinden mit überwiegend katholischer Bevölkerung</label>
-        <label class="check"><input type="checkbox" id="sFriedensfest"> Augsburger Friedensfest (08.08.) – nur Stadt Augsburg</label>
-        <p class="hint">Einzelne Tage kannst du im Tag selbst als Feiertag an- oder abhaken.</p>
+        <label class="field"><span data-i18n="employeeName">Name des Mitarbeiters</span><input type="text" id="sName" autocomplete="name"></label>
+        <label class="field"><span data-i18n="company">Firma</span><input type="text" id="sFirma"></label>
       </div>
 
       <div class="card">
-        <h3>Datensicherung</h3>
-        <p class="hint">Alle Daten liegen nur auf diesem Handy im Browser. Bitte ab und zu sichern.</p>
+        <h3 data-i18n="holidaysBavaria">Feiertage (Bayern)</h3>
+        <label class="check"><input type="checkbox" id="sMariae"> <span data-i18n="mariaeHint">Mariä Himmelfahrt (15.08.) – gilt in Gemeinden mit überwiegend katholischer Bevölkerung</span></label>
+        <label class="check"><input type="checkbox" id="sFriedensfest"> <span data-i18n="friedensfestHint">Augsburger Friedensfest (08.08.) – nur Stadt Augsburg</span></label>
+        <p class="hint" data-i18n="holidayDayHint">Einzelne Tage kannst du im Tag selbst als Feiertag an- oder abhaken.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="dataBackup">Datensicherung</h3>
+        <p class="hint" data-i18n="dataBackupHint">Alle Daten liegen nur auf diesem Handy im Browser. Bitte ab und zu sichern.</p>
         <div class="btnrow">
-          <button type="button" id="btnBackup" class="btn">Sicherung erstellen</button>
-          <button type="button" id="btnRestore" class="btn">Sicherung laden</button>
+          <button type="button" id="btnBackup" class="btn" data-i18n="createBackup">Sicherung erstellen</button>
+          <button type="button" id="btnRestore" class="btn" data-i18n="loadBackup">Sicherung laden</button>
         </div>
         <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
       </div>
 
-      <p class="hint version">Version <span id="appVersion"></span></p>
+      <p class="hint version"><span data-i18n="version">Version</span> <span id="appVersion"></span></p>
     </div>
   </div>
 </dialog>
 
 <script src="jspdf.umd.min.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

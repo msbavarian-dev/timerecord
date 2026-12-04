@@ -11,6 +11,7 @@ Web-App (PWA) zum Erfassen der täglichen Arbeitszeit auf dem Handy. Am Monatsen
 - PDF-Export mit Unterschrift per Finger, Ansehen, Speichern oder Teilen
 - Funktioniert offline und lässt sich als App auf dem Startbildschirm installieren
 - Hell- und Dunkelmodus, umschaltbar über das Symbol oben (☾/☀); Start ist hell
+- Oberfläche auf Deutsch, Englisch oder Tschechisch (⚙ Einstellungen); das PDF ist immer deutsch
 - Keine Cloud und kein Server: Alle Daten bleiben im Browser des Geräts.
 - Datensicherung als Datei (über die Einstellungen oder direkt nach dem Versenden des PDFs). Ist die letzte Sicherung älter als 30 Tage, erinnert die App oben daran.
 

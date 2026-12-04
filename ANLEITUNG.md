@@ -32,6 +32,7 @@ Dann die Adresse auf dem Handy öffnen:
 - **Wie letzter Arbeitstag:** übernimmt die Zeiten und die Bemerkung des letzten Arbeitstags.
 - **Monat abschließen & PDF:** Summen prüfen (sie lassen sich bei Bedarf ändern), mit dem Finger unterschreiben und dann *PDF senden* (WhatsApp, E-Mail …). Die Zeile für den Arbeitgeber bleibt leer.
 - **Hell / Dunkel:** Mit dem Symbol oben neben ⚙ schaltest du um (☾ = dunkel, ☀ = hell). Die App merkt sich deine Wahl. Am Anfang ist sie hell.
+- **Sprache:** Unter ⚙ Einstellungen ganz oben wählst du Deutsch, English oder Čeština. Das gilt nur für die App. Das PDF ist immer deutsch.
 - **⚙ Einstellungen:** Name und Firma; Feiertage Mariä Himmelfahrt und Augsburger Friedensfest; Datensicherung.
 
 ## So wird gerechnet
@@ -49,4 +50,4 @@ Alle Daten liegen nur im Browser auf deinem Handy. Es gibt keinen Server und kei
 
 Bei jeder Änderung die Versionsnummer erhöhen: bei einer neuen Funktion die zweite Stelle (1.0.0 → 1.1.0), bei einer Fehlerbehebung die dritte (1.1.0 → 1.1.1). Sie steht in `app.js` (`APP_VERSION`) und in `sw.js` (Cache-Name, z. B. `stundenzettel-1.1.0`). Beide Stellen müssen gleich sein. Erst die neue Nummer in `sw.js` lässt die Handys die neue Version laden.
 
-Dateien: `index.html`, `app.css`, `app.js`, `sw.js`, `manifest.webmanifest`, die Icons und `jspdf.umd.min.js` (jsPDF 4.2.1, MIT-Lizenz).
+Dateien: `index.html`, `app.css`, `app.js`, `i18n.js` (Texte der Oberfläche), `sw.js`, `manifest.webmanifest`, die Icons und `jspdf.umd.min.js` (jsPDF 4.2.1, MIT-Lizenz).
