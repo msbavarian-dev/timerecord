@@ -10,13 +10,13 @@ Web-App (PWA) zum Erfassen der täglichen Arbeitszeit auf dem Handy. Am Monatsen
 - Schichten über Mitternacht und bayerische Feiertage werden berücksichtigt
 - PDF-Export mit Unterschrift per Finger, Ansehen, Speichern oder Teilen
 - Funktioniert offline und lässt sich als App auf dem Startbildschirm installieren
-- Dunkelmodus: folgt automatisch der Einstellung des Handys
+- Hell- und Dunkelmodus, umschaltbar über das Symbol oben (☾/☀); Start ist hell
 - Keine Cloud und kein Server: Alle Daten bleiben im Browser des Geräts.
 - Datensicherung als Datei (über die Einstellungen oder direkt nach dem Versenden des PDFs). Ist die letzte Sicherung älter als 30 Tage, erinnert die App oben daran.
 
 ## Version
 
-Aktuelle Version: **1.1.0** (steht in der App unter ⚙ Einstellungen ganz unten).
+Aktuelle Version: **1.2.0** (steht in der App unter ⚙ Einstellungen ganz unten).
 
 - Neue Funktion: zweite Stelle erhöhen, z. B. 1.0.0 → 1.1.0
 - Fehlerbehebung: dritte Stelle erhöhen, z. B. 1.1.0 → 1.1.1

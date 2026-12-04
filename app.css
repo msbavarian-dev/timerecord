@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark; /* native Elemente (Datum, Haken, Scrollbalken) passen sich an */
+  color-scheme: light; /* native Elemente (Datum, Haken, Scrollbalken) passen sich an */
   --blue: #1f4e79;      /* Flächen: Kopf, Hauptknöpfe, Auswahl */
   --accent: #1f4e79;    /* Schrift und Linien in Blau */
   --bg: #f4f6f9;
@@ -24,33 +24,32 @@
   --abw-bg: #ececec;    --abw-text: #555;
   --open-bg: #fff0d6;   --open-text: #8a4b00;
 }
-/* Dunkelmodus: folgt der Einstellung des Handys */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --blue: #2f6aa3;
-    --accent: #8ab8e6;
-    --bg: #121417;
-    --card: #1d2126;
-    --text: #e6e9ed;
-    --muted: #9aa4b0;
-    --sun: #33291b;
-    --hol: #3a2124;
-    --line: #2e343b;
-    --input: #4a525c;
-    --seg: #2a3037;
-    --seg-on: #3d454f;
-    --bar: rgba(18,20,23,.96);
-    --warn-bg: #3a2414;
-    --warn-line: #7c3d12;
-    --warn-text: #fdba74;
-    --danger: #f87171;
-    --tp-bg: #1d2126;
-    --tp-face: #2a3037;
-    --tp-on: #24384d;
-    --urlaub-bg: #1d3b25; --urlaub-text: #8fd19e;
-    --abw-bg: #33373c;    --abw-text: #c3c8ce;
-    --open-bg: #3d2c10;   --open-text: #f5c27a;
-  }
+/* Dunkelmodus: per Knopf oben (☾/☀) gewählt, gesetzt als data-theme="dark" auf <html> */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --blue: #2f6aa3;
+  --accent: #8ab8e6;
+  --bg: #121417;
+  --card: #1d2126;
+  --text: #e6e9ed;
+  --muted: #9aa4b0;
+  --sun: #33291b;
+  --hol: #3a2124;
+  --line: #2e343b;
+  --input: #4a525c;
+  --seg: #2a3037;
+  --seg-on: #3d454f;
+  --bar: rgba(18,20,23,.96);
+  --warn-bg: #3a2414;
+  --warn-line: #7c3d12;
+  --warn-text: #fdba74;
+  --danger: #f87171;
+  --tp-bg: #1d2126;
+  --tp-face: #2a3037;
+  --tp-on: #24384d;
+  --urlaub-bg: #1d3b25; --urlaub-text: #8fd19e;
+  --abw-bg: #33373c;    --abw-text: #c3c8ce;
+  --open-bg: #3d2c10;   --open-text: #f5c27a;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -77,6 +76,10 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
   min-width: 44px; min-height: 44px; border-radius: 10px;
 }
 .icon:active { background: rgba(255,255,255,.18); }
+.icon svg { display: block; width: 24px; height: 24px; margin: auto; }
+/* Hell: Mond zeigt "auf dunkel umschalten", Dunkel: Sonne zeigt "auf hell umschalten" */
+.icon .ico-sun, :root[data-theme="dark"] .icon .ico-moon { display: none; }
+:root[data-theme="dark"] .icon .ico-sun { display: block; }
 .summary {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
   background: var(--line); border-bottom: 1px solid var(--line);

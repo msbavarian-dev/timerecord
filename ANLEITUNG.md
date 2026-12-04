@@ -31,7 +31,7 @@ Dann die Adresse auf dem Handy öffnen:
 - **Urlaub / Abwesend:** über die Auswahl oben im Tag. Urlaubstage zählen für „Genommener Urlaub“.
 - **Wie letzter Arbeitstag:** übernimmt die Zeiten und die Bemerkung des letzten Arbeitstags.
 - **Monat abschließen & PDF:** Summen prüfen (sie lassen sich bei Bedarf ändern), mit dem Finger unterschreiben und dann *PDF senden* (WhatsApp, E-Mail …). Die Zeile für den Arbeitgeber bleibt leer.
-- **Dunkelmodus:** Die App ist hell oder dunkel, je nachdem, was am Handy eingestellt ist.
+- **Hell / Dunkel:** Mit dem Symbol oben neben ⚙ schaltest du um (☾ = dunkel, ☀ = hell). Die App merkt sich deine Wahl. Am Anfang ist sie hell.
 - **⚙ Einstellungen:** Name und Firma; Feiertage Mariä Himmelfahrt und Augsburger Friedensfest; Datensicherung.
 
 ## So wird gerechnet

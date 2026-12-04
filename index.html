@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f4e79" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2f6aa3" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1f4e79" id="themeColor">
+<script>
+  // Hell/Dunkel vor dem ersten Zeichnen setzen, damit die Seite nicht kurz hell aufblitzt
+  try {
+    if (localStorage.getItem('stundenzettel.theme') === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+      document.getElementById('themeColor').content = '#2f6aa3';
+    }
+  } catch (e) { /* ohne Speicher bleibt es hell */ }
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,6 +30,10 @@
     <button id="prev" class="icon" aria-label="Vorheriger Monat">&#8249;</button>
     <h1 id="monthTitle"></h1>
     <button id="next" class="icon" aria-label="Nächster Monat">&#8250;</button>
+    <button id="btnTheme" class="icon" aria-label="Dunkelmodus" aria-pressed="false">
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
     <button id="btnSettings" class="icon" aria-label="Einstellungen">&#9881;</button>
   </header>
   <section id="summary" class="summary" aria-label="Monatssumme"></section>
