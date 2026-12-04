@@ -27,18 +27,6 @@ Danach `http://localhost:8080` öffnen.
 
 Auf dem Handy muss die App einmal über **https** erreichbar sein, z. B. über GitHub Pages oder Netlify. Danach läuft sie offline. Die Installation auf dem Handy und die Bedienung stehen in der [ANLEITUNG.md](ANLEITUNG.md).
 
-## Projektstruktur
-
-| Datei | Zweck |
-|---|---|
-| `index.html` | Oberfläche und Dialoge |
-| `app.js` | Logik: Erfassung, Berechnung, Feiertage, PDF-Export |
-| `app.css` | Styling |
-| `sw.js` | Service Worker für den Offline-Cache |
-| `manifest.webmanifest` | PWA-Manifest |
-| `jspdf.umd.min.js` | PDF-Erzeugung ([jsPDF](https://github.com/parallax/jsPDF) 4.2.1) |
-
-
 ## Datenschutz
 
 Das Repository enthält nur den App-Code, keine Namen, Firmen oder Arbeitszeiten. 
