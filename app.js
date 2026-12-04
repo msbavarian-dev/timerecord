@@ -265,6 +265,9 @@
   function updateDayForm() {
     const isWork = typVal() === 'arbeit';
     $('#workFields').classList.toggle('hidden', !isWork);
+    document.querySelectorAll('[data-clear]').forEach((b) => {
+      b.classList.toggle('invisible', !$('#' + b.dataset.clear).value);
+    });
     const p = Number(fPause.value) || 0;
     document.querySelectorAll('#pauseChips .chip').forEach((c) => {
       c.classList.toggle('on', fPause.value !== '' && Number(c.dataset.min) === p);
@@ -336,6 +339,141 @@
     dlgDay.close();
     renderAll();
   }
+
+  // ---------- Uhrzeit wählen ----------
+  // Eigene Uhr-Auswahl statt <input type="time">: Der Android-Dialog zeigt den Button "Festlegen"
+  // auf manchen Geräten nur halb an. Der Wert im Feld bleibt "HH:MM" oder leer.
+  const tp = (function () {
+    const dlg = $('#dlgTime'), hBox = $('#tpH'), mBox = $('#tpM'), dial = $('#tpDial');
+    const svg = dial.querySelector('svg');
+    const C = 128, R_OUT = 104, R_IN = 68;
+    let target = null, hour = 0, min = 0, mode = 'h';
+    let drag = null; // { x, y, moved } während der Finger auf der Uhr liegt
+
+    const pos = (deg, r) => [C + r * Math.sin(deg * Math.PI / 180), C - r * Math.cos(deg * Math.PI / 180)];
+    const f = (n) => n.toFixed(1);
+
+    function render() {
+      hBox.textContent = pad(hour);
+      mBox.textContent = pad(min);
+      hBox.classList.toggle('on', mode === 'h');
+      mBox.classList.toggle('on', mode === 'm');
+      hBox.setAttribute('aria-pressed', mode === 'h');
+      mBox.setAttribute('aria-pressed', mode === 'm');
+      dial.setAttribute('aria-label', mode === 'h' ? 'Stunde' : 'Minute');
+      dial.setAttribute('aria-valuemin', 0);
+      dial.setAttribute('aria-valuemax', mode === 'h' ? 23 : 59);
+      dial.setAttribute('aria-valuenow', mode === 'h' ? hour : min);
+      dial.setAttribute('aria-valuetext', pad(hour) + ':' + pad(min) + ' Uhr');
+
+      // Außen 12, 1–11; innen 00, 13–23. Minuten außen in 5er-Schritten.
+      const labels = [];
+      for (let i = 0; i < 12; i++) {
+        if (mode === 'h') {
+          labels.push({ deg: i * 30, r: R_OUT, txt: String(i || 12), val: i || 12 });
+          labels.push({ deg: i * 30, r: R_IN, txt: i ? String(i + 12) : '00', val: i ? i + 12 : 0, inner: true });
+        } else {
+          labels.push({ deg: i * 30, r: R_OUT, txt: String(i * 5), val: i * 5 });
+        }
+      }
+      const inner = hour === 0 || hour > 12;
+      const [sx, sy] = mode === 'h' ? pos((hour % 12) * 30, inner ? R_IN : R_OUT) : pos(min * 6, R_OUT);
+      const selCircle = '<circle cx="' + f(sx) + '" cy="' + f(sy) + '" r="' + (mode === 'h' && inner ? 18 : 22) + '"';
+      const texts = (cls) => labels.map((l) => {
+        const [x, y] = pos(l.deg, l.r);
+        return '<text class="tp-num' + (l.inner ? ' in' : '') + cls + '" x="' + f(x) + '" y="' + f(y) + '">' + l.txt + '</text>';
+      }).join('');
+      // Zahlen zweimal: normal und weiß, die weiße Kopie nur innerhalb des Auswahlkreises sichtbar
+      let s = '<defs><clipPath id="tpClip">' + selCircle + '/></clipPath></defs>' +
+        '<circle class="tp-face" cx="128" cy="128" r="128"/>' +
+        '<line class="tp-hand" x1="128" y1="128" x2="' + f(sx) + '" y2="' + f(sy) + '"/>' +
+        '<circle class="tp-dot" cx="128" cy="128" r="4"/>' +
+        texts('') +
+        selCircle + ' class="tp-sel"/>' +
+        '<g clip-path="url(#tpClip)">' + texts(' on') + '</g>';
+      if (mode === 'm' && min % 5) s += '<circle class="tp-seldot" cx="' + f(sx) + '" cy="' + f(sy) + '" r="3"/>';
+      svg.innerHTML = s;
+    }
+
+    function setMode(m) { mode = m; render(); }
+
+    // Stelle auf der Uhr in Stunde/Minute umrechnen. exact=false rastet Minuten auf 5er-Schritte ein (Antippen),
+    // exact=true gibt jede Minute (Zeiger ziehen).
+    function pick(ev, exact) {
+      const rect = svg.getBoundingClientRect();
+      const k = 256 / rect.width;
+      const x = (ev.clientX - rect.left) * k - C, y = (ev.clientY - rect.top) * k - C;
+      const deg = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+      if (mode === 'h') {
+        const i = Math.round(deg / 30) % 12;
+        const inner = Math.hypot(x, y) < (R_OUT + R_IN) / 2;
+        hour = inner ? (i ? i + 12 : 0) : (i || 12);
+      } else {
+        min = exact ? Math.round(deg / 6) % 60 : (Math.round(deg / 30) % 12) * 5;
+      }
+      render();
+    }
+
+    dial.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      dial.setPointerCapture(ev.pointerId);
+      drag = { x: ev.clientX, y: ev.clientY, moved: false };
+      pick(ev, false);
+    });
+    dial.addEventListener('pointermove', (ev) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) drag.moved = true;
+      if (drag.moved) pick(ev, true);
+    });
+    dial.addEventListener('pointerup', (ev) => {
+      if (!drag) return;
+      pick(ev, drag.moved);
+      drag = null;
+      if (mode === 'h') setMode('m'); // nach der Stunde automatisch zu den Minuten
+    });
+    dial.addEventListener('pointercancel', () => { drag = null; });
+    dial.addEventListener('keydown', (ev) => {
+      const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
+      if (step) {
+        ev.preventDefault();
+        if (mode === 'h') hour = (hour + step + 24) % 24; else min = (min + step + 60) % 60;
+        render();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (mode === 'h') setMode('m'); else ok();
+      }
+    });
+
+    function ok() {
+      target.value = pad(hour) + ':' + pad(min);
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      dlg.close();
+    }
+
+    hBox.addEventListener('click', () => setMode('h'));
+    mBox.addEventListener('click', () => setMode('m'));
+    $('#tpOk').addEventListener('click', ok);
+    $('#tpCancel').addEventListener('click', () => dlg.close());
+    // Tippen neben die Auswahl schließt sie ohne Änderung
+    dlg.addEventListener('click', (ev) => {
+      if (ev.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close();
+    });
+
+    return {
+      open(input) {
+        target = input;
+        const v = /^(\d{1,2}):(\d{2})$/.exec(input.value);
+        if (v) { hour = Number(v[1]) % 24; min = Number(v[2]) % 60; }
+        else { const d = new Date(); hour = d.getHours(); min = d.getMinutes(); }
+        drag = null;
+        setMode('h');
+        dlg.showModal();
+        dial.focus({ preventScroll: true });
+      }
+    };
+  })();
 
   // ---------- Unterschrift ----------
   const sig = (function () {
@@ -710,6 +848,16 @@
     $('#' + b.dataset.now).value = pad(d.getHours()) + ':' + pad(d.getMinutes());
     updateDayForm();
   }));
+  document.querySelectorAll('[data-clear]').forEach((b) => b.addEventListener('click', () => {
+    $('#' + b.dataset.clear).value = '';
+    updateDayForm();
+  }));
+  [fBeginn, fEnde].forEach((el) => {
+    el.addEventListener('click', () => tp.open(el));
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tp.open(el); }
+    });
+  });
   document.querySelectorAll('#pauseChips .chip').forEach((b) => b.addEventListener('click', () => {
     fPause.value = b.dataset.min; updateDayForm();
   }));

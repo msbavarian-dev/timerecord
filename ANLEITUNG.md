@@ -27,6 +27,7 @@ Dann die Adresse auf dem Handy öffnen:
 ## Bedienung
 
 - **Tag antippen:** Beginn, Pause (Minuten), Ende und Tätigkeiten eintragen. Mit *Jetzt* übernimmst du die aktuelle Uhrzeit. Das Ende kann auch später nachgetragen werden.
+- **Uhrzeit wählen:** Beginn oder Ende antippen. Auf der Uhr zuerst die Stunde wählen (außen 1–12, innen 13–23 und 00), danach die Minute. Antippen springt auf 5-Minuten-Schritte, für jede einzelne Minute den Zeiger ziehen. Mit *OK* übernehmen. Mit ✕ neben dem Feld leerst du die Uhrzeit wieder.
 - **Urlaub / Krank:** über die Auswahl oben im Tag. Urlaubstage zählen für „Genommener Urlaub“.
 - **Wie letzter Arbeitstag:** übernimmt die Zeiten und die Tätigkeit des letzten Arbeitstags.
 - **Monat abschließen & PDF:** Summen prüfen (sie lassen sich bei Bedarf ändern), mit dem Finger unterschreiben und dann *PDF senden* (WhatsApp, E-Mail …). Die Zeile für den Arbeitgeber bleibt leer.
