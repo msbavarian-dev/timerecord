@@ -13,6 +13,15 @@ Web-App (PWA) zum Erfassen der täglichen Arbeitszeit auf dem Handy. Am Monatsen
 - Keine Cloud und kein Server: Alle Daten bleiben im Browser des Geräts.
 - Datensicherung als Datei (über die Einstellungen oder direkt nach dem Versenden des PDFs). Ist die letzte Sicherung älter als 30 Tage, erinnert die App oben daran.
 
+## Version
+
+Aktuelle Version: **1.0.0** (steht in der App unter ⚙ Einstellungen ganz unten).
+
+- Neue Funktion: zweite Stelle erhöhen, z. B. 1.0.0 → 1.1.0
+- Fehlerbehebung: dritte Stelle erhöhen, z. B. 1.1.0 → 1.1.1
+
+Die Version steht an zwei Stellen, die immer gleich sein müssen: `APP_VERSION` in `app.js` und der Cache-Name in `sw.js` (`stundenzettel-1.0.0`). Eine neue Version im Cache-Namen sorgt dafür, dass die Handys alle Dateien neu laden.
+
 ## Schnellstart
 
 Die App ist reines HTML, CSS und JavaScript und braucht keinen Build.

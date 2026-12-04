@@ -1,6 +1,9 @@
 'use strict';
 (function () {
   // ---------- Grundlagen ----------
+  // Version: neue Funktion → 2. Stelle erhöhen (1.1.0), Fehlerbehebung → 3. Stelle (1.0.1).
+  // Muss immer zum Cache-Namen in sw.js passen.
+  const APP_VERSION = '1.0.0';
   const STORE_KEY = 'stundenzettel.v1';
   // Eigener Schlüssel, nicht in db: sonst stünde das Datum in der Sicherung selbst
   // und würde beim Laden einer Sicherung mit einem alten Wert überschrieben.
@@ -810,6 +813,7 @@
     $('#sFriedensfest').checked = db.settings.friedensfest;
   }
   function openSettings() { fillSettings(); dlgSettings.showModal(); }
+  $('#appVersion').textContent = APP_VERSION;
   function settingsChanged() {
     db.settings.name = $('#sName').value.trim();
     db.settings.firma = $('#sFirma').value.trim();

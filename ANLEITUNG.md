@@ -46,6 +46,6 @@ Alle Daten liegen nur im Browser auf deinem Handy. Es gibt keinen Server und kei
 
 ## Für Änderungen an der App
 
-Nach Änderungen an den Dateien in `sw.js` die Versionsnummer (`stundenzettel-v1` → `v2`) erhöhen, damit die Handys die neue Version laden.
+Bei jeder Änderung die Versionsnummer erhöhen: bei einer neuen Funktion die zweite Stelle (1.0.0 → 1.1.0), bei einer Fehlerbehebung die dritte (1.1.0 → 1.1.1). Sie steht in `app.js` (`APP_VERSION`) und in `sw.js` (Cache-Name `stundenzettel-1.0.0`). Beide Stellen müssen gleich sein. Erst die neue Nummer in `sw.js` lässt die Handys die neue Version laden.
 
 Dateien: `index.html`, `app.css`, `app.js`, `sw.js`, `manifest.webmanifest`, die Icons und `jspdf.umd.min.js` (jsPDF 4.2.1, MIT-Lizenz).
