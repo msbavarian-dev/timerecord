@@ -3,16 +3,17 @@
   // ---------- Grundlagen ----------
   // Version: neue Funktion → 2. Stelle erhöhen (1.1.0), Fehlerbehebung → 3. Stelle (1.0.1).
   // Muss immer zum Cache-Namen in sw.js passen.
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const STORE_KEY = 'stundenzettel.v1';
   // Eigener Schlüssel, nicht in db: sonst stünde das Datum in der Sicherung selbst
   // und würde beim Laden einer Sicherung mit einem alten Wert überschrieben.
   const BACKUP_KEY = 'stundenzettel.lastBackup';
   const BACKUP_REMIND_DAYS = 30;
   const THEME_KEY = 'stundenzettel.theme'; // 'dark' oder 'light'; ohne Wert: hell
+  const LANG_KEY = 'stundenzettel.lang'; // 'de', 'en' oder 'cs'; ohne Wert: Deutsch
+  // Deutsche Monatsnamen für das PDF (das PDF ist immer deutsch). Die Oberfläche nutzt i18n.js.
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
     'August', 'September', 'Oktober', 'November', 'Dezember'];
-  const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   const DEFAULT_SETTINGS = {
     firma: '', // bewusst leer: kommt aus dem Link (#firma=...) oder wird beim ersten Start eingegeben
     name: '',
@@ -23,6 +24,20 @@
 
   const $ = (s) => document.querySelector(s);
   const pad = (n) => String(n).padStart(2, '0');
+
+  // ---------- Sprache (nur Oberfläche, das PDF bleibt deutsch) ----------
+  const LANGS = ['de', 'en', 'cs'];
+  let lang = 'de';
+  try { const v = localStorage.getItem(LANG_KEY); if (LANGS.includes(v)) lang = v; } catch (e) { /* bleibt Deutsch */ }
+  const L = () => window.I18N[lang];
+  // Text in der gewählten Sprache; fehlt er dort, gilt der deutsche. Funktionen bekommen die Sprache und die Werte.
+  function t(key, ...args) {
+    const cur = L();
+    const v = key in cur ? cur[key] : window.I18N.de[key];
+    return typeof v === 'function' ? v(cur, ...args) : v;
+  }
+  // Feiertage werden deutsch berechnet (für das PDF) und nur zur Anzeige übersetzt
+  const holName = (n) => (L().holidayNames || {})[n] || n;
 
   let db = load();
   const start = new Date();
@@ -45,7 +60,7 @@
   }
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
-    catch (e) { alert('Speichern fehlgeschlagen: ' + e.message); }
+    catch (e) { alert(t('saveFailed', e.message)); }
   }
 
   // Datumsschlüssel immer aus lokalem Jahr/Monat/Tag (kein toISOString → keine UTC-Verschiebung)
@@ -160,14 +175,14 @@
 
   // ---------- Monatsansicht ----------
   function renderAll() {
-    $('#monthTitle').textContent = MONATE[curM - 1] + ' ' + curY;
+    $('#monthTitle').textContent = t('monthTitle', curM, curY);
     renderSummary();
     renderDays();
     renderBackupHint();
   }
   function renderSummary() {
-    const t = computeTotals(curY, curM);
-    const items =[['Summe Std.', t.summe], ['Sonntag', t.sonntag], ['Feiertag', t.feiertag], ['Tage', t.tage], ['Urlaub', t.urlaub]];
+    const sums = computeTotals(curY, curM);
+    const items = [[t('sumHours'), sums.summe], [t('sumSunday'), sums.sonntag], [t('sumHoliday'), sums.feiertag], [t('sumDays'), sums.tage], [t('sumVacation'), sums.urlaub]];
     const box = $('#summary');
     box.textContent = '';
     items.forEach(([label, val]) => {
@@ -193,7 +208,7 @@
       }
       const num = document.createElement('div'); num.className = 'dnum';
       const nb = document.createElement('b'); nb.textContent = d + '.';
-      const ns = document.createElement('small'); ns.textContent = WT[i.wd];
+      const ns = document.createElement('small'); ns.textContent = L().weekdays[i.wd];
       num.append(nb, ns);
 
       const main = document.createElement('div'); main.className = 'dmain';
@@ -205,23 +220,23 @@
 
       if (!e || (typ === 'arbeit' && !e.beginn && !e.ende)) {
         if (!e || !e.taetigkeit) row.classList.add('empty');
-        l1.textContent = e && e.taetigkeit ? '' : 'kein Eintrag';
+        l1.textContent = e && e.taetigkeit ? '' : t('noEntry');
       } else if (typ === 'arbeit') {
         l1.textContent = (e.beginn || '--:--') + ' – ' + (e.ende || '--:--') +
-          (e.pauseMin ? '  ·  P ' + e.pauseMin + ' min' : '');
+          (e.pauseMin ? '  ·  ' + t('breakShort', e.pauseMin) : '');
         if (e.beginn && !e.ende) {
-          const b = document.createElement('span'); b.className = 'badge open'; b.textContent = 'läuft';
+          const b = document.createElement('span'); b.className = 'badge open'; b.textContent = t('running');
           l1.append(' ', b);
         }
         if (e.ende) hours.textContent = fmtH(i.min);
       } else {
         const b = document.createElement('span');
-        b.className = 'badge ' + typ; b.textContent = typ === 'urlaub' ? 'Urlaub' : 'Abwesend';
+        b.className = 'badge ' + typ; b.textContent = typ === 'urlaub' ? t('typUrlaub') : t('typKrank');
         l1.append(b);
       }
       const sub = [];
       if (e && e.taetigkeit) sub.push(e.taetigkeit);
-      if (i.isHol) sub.push(i.hname || 'Feiertag');
+      if (i.isHol) sub.push(i.hname ? holName(i.hname) : t('holiday'));
       l2.textContent = sub.join(' · ');
       main.append(l1);
       if (l2.textContent) main.append(l2);
@@ -255,9 +270,9 @@
     editDay = d;
     const i = dayInfo(curY, curM, d);
     const e = i.e || {};
-    $('#dayTitle').textContent = WT[i.wd] + ', ' + d + '. ' + MONATE[curM - 1];
+    $('#dayTitle').textContent = t('dayTitle', i.wd, d, curM);
     const hol = $('#dayHol');
-    hol.textContent = i.hname ? 'Feiertag: ' + i.hname : '';
+    hol.textContent = i.hname ? t('holidayName', holName(i.hname)) : '';
     hol.classList.toggle('hidden', !i.hname);
     setTyp(e.typ || 'arbeit');
     fBeginn.value = e.beginn || '';
@@ -286,20 +301,20 @@
     const e = { beginn: fBeginn.value, ende: fEnde.value, pauseMin: p };
     const s = span(e);
     if (s == null) {
-      calc.textContent = fBeginn.value ? 'Ende noch offen – kannst du später eintragen.' : 'Dauer: –';
+      calc.textContent = fBeginn.value ? t('endOpen') : t('durationNone');
       return;
     }
-    let txt = 'Dauer: ' + fmtH(Math.max(0, s - p)) + ' Std.';
-    if (toMin(e.ende) < toMin(e.beginn)) txt += ' (Ende am Folgetag)';
-    if (s === 0) { txt = 'Beginn und Ende sind gleich.'; calc.classList.add('warn'); }
-    else if (p >= s) { txt = 'Pause ist länger als die Arbeitszeit.'; calc.classList.add('warn'); }
+    let txt = t('duration', fmtH(Math.max(0, s - p)));
+    if (toMin(e.ende) < toMin(e.beginn)) txt += t('endsNextDay');
+    if (s === 0) { txt = t('sameTime'); calc.classList.add('warn'); }
+    else if (p >= s) { txt = t('breakTooLong'); calc.classList.add('warn'); }
     calc.textContent = txt;
   }
 
   function saveDay() {
     const typ = typVal();
     const p = fPause.value === '' ? 0 : Math.max(0, Math.round(Number(fPause.value) || 0));
-    const t = fTaet.value.trim();
+    const note = fTaet.value.trim();
     const hname = holidays(curY)[curM + '-' + editDay];
     const e = { typ };
     if (typ === 'arbeit') {
@@ -307,10 +322,10 @@
       if (fEnde.value) e.ende = fEnde.value;
       if (p) e.pauseMin = p;
       const s = span(e);
-      if (s === 0) { alert('Beginn und Ende sind gleich.'); return; }
-      if (s != null && p >= s) { alert('Die Pause ist länger als die Arbeitszeit.'); return; }
+      if (s === 0) { alert(t('sameTime')); return; }
+      if (s != null && p >= s) { alert(t('breakTooLongAlert')); return; }
     }
-    if (t) e.taetigkeit = t;
+    if (note) e.taetigkeit = note;
     if (fFeiertag.checked !== !!hname) e.feiertag = fFeiertag.checked;
 
     const rec = ensureMonth(curY, curM);
@@ -338,11 +353,11 @@
       }
       d--;
     }
-    alert('Kein früherer Arbeitstag gefunden.');
+    alert(t('noPrevDay'));
   }
 
   function deleteDay() {
-    if (!confirm('Eintrag für den ' + editDay + '. löschen?')) return;
+    if (!confirm(t('confirmDelete', editDay))) return;
     const rec = getMonth(curY, curM);
     if (rec) { delete rec.days[editDay]; save(); }
     dlgDay.close();
@@ -369,11 +384,11 @@
       mBox.classList.toggle('on', mode === 'm');
       hBox.setAttribute('aria-pressed', mode === 'h');
       mBox.setAttribute('aria-pressed', mode === 'm');
-      dial.setAttribute('aria-label', mode === 'h' ? 'Stunde' : 'Minute');
+      dial.setAttribute('aria-label', mode === 'h' ? t('hour') : t('minute'));
       dial.setAttribute('aria-valuemin', 0);
       dial.setAttribute('aria-valuemax', mode === 'h' ? 23 : 59);
       dial.setAttribute('aria-valuenow', mode === 'h' ? hour : min);
-      dial.setAttribute('aria-valuetext', pad(hour) + ':' + pad(min) + ' Uhr');
+      dial.setAttribute('aria-valuetext', t('timeValue', pad(hour) + ':' + pad(min)));
 
       // Außen 12, 1–11; innen 00, 13–23. Minuten außen in 5er-Schritten.
       const labels = [];
@@ -757,21 +772,20 @@
   }
   function renderWarnings() {
     const warn = [];
-    if (!db.settings.name.trim()) warn.push('Name des Mitarbeiters fehlt (Einstellungen ⚙).');
-    if (!db.settings.firma.trim()) warn.push('Firma fehlt (Einstellungen ⚙).');
+    if (!db.settings.name.trim()) warn.push(t('warnName'));
+    if (!db.settings.firma.trim()) warn.push(t('warnFirma'));
     for (let d = 1; d <= daysIn(curY, curM); d++) {
       const e = entry(curY, curM, d);
       if (e && (e.typ || 'arbeit') === 'arbeit' && !!e.beginn !== !!e.ende) {
-        warn.push('Am ' + d + '. fehlt ' + (e.beginn ? 'das Ende' : 'der Beginn') + '.');
+        warn.push(e.beginn ? t('warnNoEnd', d) : t('warnNoStart', d));
       }
     }
     const rec = getMonth(curY, curM);
-    if (!rec || !rec.signature) warn.push('Noch nicht unterschrieben.');
+    if (!rec || !rec.signature) warn.push(t('warnUnsigned'));
     const ov = (rec && rec.overrides) || {};
     const calc = computeTotals(curY, curM);
-    const LABEL = { summe: 'Summe', sonntag: 'Sonntagsstd.', feiertag: 'Feiertagsstd.', tage: 'Gearbeitete Tage', urlaub: 'Genommener Urlaub' };
     OV_KEYS.forEach((k) => {
-      if (ov[k] != null) warn.push(LABEL[k] + ' von Hand geändert: ' + ov[k] + ' (berechnet: ' + calc[k] + ').');
+      if (ov[k] != null) warn.push(t('warnOverride', t('ov' + k[0].toUpperCase() + k.slice(1)), ov[k], calc[k]));
     });
     const box = $('#exportWarn');
     box.textContent = '';
@@ -784,7 +798,7 @@
   }
   function openExport() {
     const rec = ensureMonth(curY, curM);
-    $('#exportTitle').textContent = MONATE[curM - 1] + ' ' + curY;
+    $('#exportTitle').textContent = t('monthTitle', curM, curY);
     fillOverrides();
     // Solange nicht unterschrieben ist, gilt das heutige Datum (nicht das Datum des ersten Öffnens).
     if (!rec.signature || !rec.signDate) rec.signDate = isoLocal(new Date());
@@ -822,7 +836,7 @@
     $('#themeColor').content = dark ? '#2f6aa3' : '#1f4e79';
     const b = $('#btnTheme');
     b.setAttribute('aria-pressed', String(dark));
-    b.title = dark ? 'Hellen Modus einschalten' : 'Dunkelmodus einschalten';
+    b.title = dark ? t('themeToLight') : t('themeToDark');
   }
   function toggleTheme() {
     const dark = document.documentElement.dataset.theme !== 'dark';
@@ -830,6 +844,23 @@
     applyTheme(dark);
   }
   applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+  // ---------- Sprache anwenden ----------
+  function applyStaticTexts() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('input[name=lang]').forEach((r) => { r.checked = r.value === lang; });
+  }
+  function setLang(v) {
+    if (!LANGS.includes(v)) return;
+    lang = v;
+    try { localStorage.setItem(LANG_KEY, v); } catch (e) { console.warn(e); }
+    applyStaticTexts();
+    applyTheme(document.documentElement.dataset.theme === 'dark'); // Titel des Knopfs
+    renderAll();
+  }
+  applyStaticTexts();
   $('#appVersion').textContent = APP_VERSION;
   function settingsChanged() {
     db.settings.name = $('#sName').value.trim();
@@ -860,8 +891,8 @@
     $('#backupHint').classList.toggle('hidden', !show);
     if (show) {
       $('#backupHintText').textContent = age === null
-        ? 'Noch keine Sicherung erstellt.'
-        : 'Letzte Sicherung vor ' + age + ' Tagen.';
+        ? t('backupNever')
+        : t('backupAge', age);
     }
   }
   function restore(file) {
@@ -869,15 +900,15 @@
     r.onload = () => {
       try {
         const data = JSON.parse(r.result);
-        if (!data || typeof data.months !== 'object') throw new Error('Keine Stundenzettel-Sicherung.');
-        if (!confirm('Sicherung laden? Die aktuellen Daten auf diesem Handy werden ersetzt.')) return;
+        if (!data || typeof data.months !== 'object') throw new Error(t('notABackup'));
+        if (!confirm(t('confirmRestore'))) return;
         data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
         db = data; holCache = {};
         save(); fillSettings();
         markBackup(); // die Daten entsprechen jetzt einer vorhandenen Sicherungsdatei
         renderAll();
-        alert('Sicherung geladen.');
-      } catch (e) { alert('Datei konnte nicht gelesen werden: ' + e.message); }
+        alert(t('restored'));
+      } catch (e) { alert(t('readError', e.message)); }
     };
     r.readAsText(file);
   }
@@ -955,6 +986,7 @@
 
   ['sName', 'sFirma'].forEach((id) => $('#' + id).addEventListener('change', settingsChanged));
   ['sMariae', 'sFriedensfest'].forEach((id) => $('#' + id).addEventListener('change', settingsChanged));
+  document.querySelectorAll('input[name=lang]').forEach((r) => r.addEventListener('change', () => setLang(r.value)));
   $('#btnBackup').addEventListener('click', backup);
   $('#btnBackupHint').addEventListener('click', backup);
   $('#btnRestore').addEventListener('click', () => $('#fileRestore').click());
@@ -978,8 +1010,8 @@
   } catch (e) { console.warn(e); }
 
   renderAll();
-  const t = document.getElementById('today');
-  if (t) t.scrollIntoView({ block: 'center' });
+  const todayRow = document.getElementById('today');
+  if (todayRow) todayRow.scrollIntoView({ block: 'center' });
 
   // Erster Start: Name/Firma fehlen → Einstellungen mit Hinweis öffnen
   if (!db.settings.name.trim() || !db.settings.firma.trim()) {

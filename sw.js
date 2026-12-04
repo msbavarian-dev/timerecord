@@ -1,12 +1,13 @@
 // Offline-Cache. Der Name enthält die App-Version und muss immer zu APP_VERSION in app.js passen.
 // Nur eine neue Versionsnummer lädt neue Dateien, und zwar immer alle zusammen.
 // So passen Oberfläche (index.html) und Programm (app.js) immer zueinander.
-const CACHE = 'stundenzettel-1.2.0';
+const CACHE = 'stundenzettel-1.3.0';
 const ASSETS = [
   './',
   'index.html',
   'app.css',
   'app.js',
+  'i18n.js',
   'jspdf.umd.min.js',
   'manifest.webmanifest',
   'icon-192.png',
