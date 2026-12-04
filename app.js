@@ -3,12 +3,13 @@
   // ---------- Grundlagen ----------
   // Version: neue Funktion → 2. Stelle erhöhen (1.1.0), Fehlerbehebung → 3. Stelle (1.0.1).
   // Muss immer zum Cache-Namen in sw.js passen.
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
   const STORE_KEY = 'stundenzettel.v1';
   // Eigener Schlüssel, nicht in db: sonst stünde das Datum in der Sicherung selbst
   // und würde beim Laden einer Sicherung mit einem alten Wert überschrieben.
   const BACKUP_KEY = 'stundenzettel.lastBackup';
   const BACKUP_REMIND_DAYS = 30;
+  const THEME_KEY = 'stundenzettel.theme'; // 'dark' oder 'light'; ohne Wert: hell
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
     'August', 'September', 'Oktober', 'November', 'Dezember'];
   const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -813,6 +814,22 @@
     $('#sFriedensfest').checked = db.settings.friedensfest;
   }
   function openSettings() { fillSettings(); dlgSettings.showModal(); }
+
+  // ---------- Hell / Dunkel ----------
+  function applyTheme(dark) {
+    if (dark) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    $('#themeColor').content = dark ? '#2f6aa3' : '#1f4e79';
+    const b = $('#btnTheme');
+    b.setAttribute('aria-pressed', String(dark));
+    b.title = dark ? 'Hellen Modus einschalten' : 'Dunkelmodus einschalten';
+  }
+  function toggleTheme() {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) { console.warn(e); }
+    applyTheme(dark);
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
   $('#appVersion').textContent = APP_VERSION;
   function settingsChanged() {
     db.settings.name = $('#sName').value.trim();
@@ -869,6 +886,7 @@
   $('#prev').addEventListener('click', () => { curM--; if (curM < 1) { curM = 12; curY--; } renderAll(); window.scrollTo(0, 0); });
   $('#next').addEventListener('click', () => { curM++; if (curM > 12) { curM = 1; curY++; } renderAll(); window.scrollTo(0, 0); });
   $('#btnSettings').addEventListener('click', openSettings);
+  $('#btnTheme').addEventListener('click', toggleTheme);
   $('#btnExport').addEventListener('click', openExport);
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.close).close()));
 
