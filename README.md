@@ -37,9 +37,6 @@ Auf dem Handy muss die App einmal über **https** erreichbar sein, z. B. über G
 | `manifest.webmanifest` | PWA-Manifest |
 | `jspdf.umd.min.js` | PDF-Erzeugung ([jsPDF](https://github.com/parallax/jsPDF) 4.2.1) |
 
-## Hinweis für Änderungen
-
-Nach Änderungen an den App-Dateien die Cache-Version in `sw.js` erhöhen (`stundenzettel-v1` → `stundenzettel-v2`), damit die Geräte die neue Version laden.
 
 ## Datenschutz
 
