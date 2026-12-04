@@ -43,7 +43,7 @@ Nach Änderungen an den App-Dateien die Cache-Version in `sw.js` erhöhen (`stun
 
 ## Datenschutz
 
-Das Repository enthält nur den App-Code, keine Namen, Firmen oder Arbeitszeiten. Der Firmenname wird erst im Browser des Nutzers gesetzt, entweder beim ersten Start oder über `#firma=...` im Link.
+Das Repository enthält nur den App-Code, keine Namen, Firmen oder Arbeitszeiten. 
 
 ## Lizenz
 
