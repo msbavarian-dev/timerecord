@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'stundenzettel-v1';
+const CACHE = 'stundenzettel-v2';
 const ASSETS = [
   './',
   'index.html',

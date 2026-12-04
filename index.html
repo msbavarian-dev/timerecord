@@ -51,8 +51,9 @@
 
       <div id="workFields" class="stack">
         <div class="inline">
-          <label class="field">Beginn (Uhrzeit)<input type="time" id="fBeginn"></label>
+          <label class="field">Beginn (Uhrzeit)<input type="text" id="fBeginn" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
           <button type="button" class="chip" data-now="fBeginn">Jetzt</button>
+          <button type="button" class="chip clr" data-clear="fBeginn" aria-label="Beginn leeren">&#10005;</button>
         </div>
 
         <div class="field">
@@ -71,15 +72,16 @@
         </div>
 
         <div class="inline">
-          <label class="field">Ende (Uhrzeit)<input type="time" id="fEnde"></label>
+          <label class="field">Ende (Uhrzeit)<input type="text" id="fEnde" class="timefield" readonly inputmode="none" placeholder="--:--" autocomplete="off"></label>
           <button type="button" class="chip" data-now="fEnde">Jetzt</button>
+          <button type="button" class="chip clr" data-clear="fEnde" aria-label="Ende leeren">&#10005;</button>
         </div>
 
         <div id="calc" class="calc"></div>
       </div>
 
       <label class="field">Tätigkeiten
-        <input type="text" id="fTaet" list="taetList" maxlength="140" autocomplete="off" placeholder="z. B. Milchsammeltour">
+        <input type="text" id="fTaet" list="taetList" maxlength="140" autocomplete="off">
       </label>
       <datalist id="taetList"></datalist>
 
@@ -90,6 +92,25 @@
         <button type="button" id="btnDelete" class="btn danger">Eintrag löschen</button>
       </div>
     </div>
+  </div>
+</dialog>
+
+<!-- Uhrzeit wählen (eigene Auswahl statt des Android-Dialogs) -->
+<dialog id="dlgTime" class="tp" aria-labelledby="tpTitle">
+  <div class="tp-body">
+    <div class="tp-head" id="tpTitle">Uhrzeit auswählen</div>
+    <div class="tp-display">
+      <button type="button" class="tp-box" id="tpH" aria-label="Stunden wählen">00</button>
+      <span class="tp-colon" aria-hidden="true">:</span>
+      <button type="button" class="tp-box" id="tpM" aria-label="Minuten wählen">00</button>
+    </div>
+    <div class="tp-dial" id="tpDial" tabindex="0" role="slider">
+      <svg viewBox="0 0 256 256" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <div class="tp-actions">
+    <button type="button" class="tp-btn" id="tpCancel">Abbrechen</button>
+    <button type="button" class="tp-btn" id="tpOk">OK</button>
   </div>
 </dialog>
 
