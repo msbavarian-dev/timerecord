@@ -1,5 +1,7 @@
-// Offline-Cache. Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'stundenzettel-v2';
+// Offline-Cache. Bei Änderungen an der App die Versionsnummer erhöhen:
+// Nur eine neue Versionsnummer lädt neue Dateien, und zwar immer alle zusammen.
+// So passen Oberfläche (index.html) und Programm (app.js) immer zueinander.
+const CACHE = 'stundenzettel-v3';
 const ASSETS = [
   './',
   'index.html',
@@ -12,7 +14,13 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' holt jede Datei frisch vom Server, nicht aus dem HTTP-Cache des Browsers
+  // (GitHub Pages erlaubt dort 10 Minuten alte Kopien, die sonst alte und neue Dateien mischen).
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -23,17 +31,13 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Sofort aus dem Cache antworten (auch ohne Netz), im Hintergrund aktualisieren.
+// Immer aus dem Cache antworten (auch ohne Netz). Der Cache wird hier bewusst nicht einzeln
+// aktualisiert, damit nie eine Mischung aus alten und neuen Dateien entsteht.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    caches.open(CACHE).then((cache) =>
-      cache.match(e.request, { ignoreSearch: true }).then((hit) => {
-        const net = fetch(e.request)
-          .then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; })
-          .catch(() => hit);
-        return hit || net;
-      })
-    )
+    caches.open(CACHE)
+      .then((cache) => cache.match(e.request, { ignoreSearch: true }))
+      .then((hit) => hit || fetch(e.request))
   );
 });
