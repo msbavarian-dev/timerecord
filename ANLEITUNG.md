@@ -26,10 +26,10 @@ Dann die Adresse auf dem Handy öffnen:
 
 ## Bedienung
 
-- **Tag antippen:** Beginn, Pause (Minuten), Ende und Tätigkeiten eintragen. Mit *Jetzt* übernimmst du die aktuelle Uhrzeit. Das Ende kann auch später nachgetragen werden.
+- **Tag antippen:** Beginn, Pause (Minuten), Ende und eine Bemerkung eintragen. Mit *Jetzt* übernimmst du die aktuelle Uhrzeit. Das Ende kann auch später nachgetragen werden.
 - **Uhrzeit wählen:** Beginn oder Ende antippen. Auf der Uhr zuerst die Stunde wählen (außen 1–12, innen 13–23 und 00), danach die Minute. Antippen springt auf 5-Minuten-Schritte, für jede einzelne Minute den Zeiger ziehen. Mit *OK* übernehmen. Mit ✕ neben dem Feld leerst du die Uhrzeit wieder.
-- **Urlaub / Krank:** über die Auswahl oben im Tag. Urlaubstage zählen für „Genommener Urlaub“.
-- **Wie letzter Arbeitstag:** übernimmt die Zeiten und die Tätigkeit des letzten Arbeitstags.
+- **Urlaub / Abwesend:** über die Auswahl oben im Tag. Urlaubstage zählen für „Genommener Urlaub“.
+- **Wie letzter Arbeitstag:** übernimmt die Zeiten und die Bemerkung des letzten Arbeitstags.
 - **Monat abschließen & PDF:** Summen prüfen (sie lassen sich bei Bedarf ändern), mit dem Finger unterschreiben und dann *PDF senden* (WhatsApp, E-Mail …). Die Zeile für den Arbeitgeber bleibt leer.
 - **⚙ Einstellungen:** Name und Firma; Feiertage Mariä Himmelfahrt und Augsburger Friedensfest; Datensicherung.
 
@@ -42,7 +42,7 @@ Dann die Adresse auf dem Handy öffnen:
 
 ## Daten
 
-Alle Daten liegen nur im Browser auf deinem Handy. Es gibt keinen Server und keine Cloud. Lege über ⚙ → *Sicherung erstellen* ab und zu eine Sicherung an. Das ist wichtig, falls du den Browser-Speicher löschst oder das Handy wechselst.
+Alle Daten liegen nur im Browser auf deinem Handy. Es gibt keinen Server und keine Cloud. Lege über ⚙ → *Sicherung erstellen* ab und zu eine Sicherung an. Das ist wichtig, falls du den Browser-Speicher löschst oder das Handy wechselst. Ist die letzte Sicherung älter als 30 Tage, erinnert dich die App oben mit einem Hinweis daran. Nach *PDF senden* bietet sie außerdem an, gleich eine Sicherung zu speichern.
 
 ## Für Änderungen an der App
 

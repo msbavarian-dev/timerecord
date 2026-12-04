@@ -2,6 +2,10 @@
 (function () {
   // ---------- Grundlagen ----------
   const STORE_KEY = 'stundenzettel.v1';
+  // Eigener Schlüssel, nicht in db: sonst stünde das Datum in der Sicherung selbst
+  // und würde beim Laden einer Sicherung mit einem alten Wert überschrieben.
+  const BACKUP_KEY = 'stundenzettel.lastBackup';
+  const BACKUP_REMIND_DAYS = 30;
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
     'August', 'September', 'Oktober', 'November', 'Dezember'];
   const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -155,6 +159,7 @@
     $('#monthTitle').textContent = MONATE[curM - 1] + ' ' + curY;
     renderSummary();
     renderDays();
+    renderBackupHint();
   }
   function renderSummary() {
     const t = computeTotals(curY, curM);
@@ -207,7 +212,7 @@
         if (e.ende) hours.textContent = fmtH(i.min);
       } else {
         const b = document.createElement('span');
-        b.className = 'badge ' + typ; b.textContent = typ === 'urlaub' ? 'Urlaub' : 'Krank';
+        b.className = 'badge ' + typ; b.textContent = typ === 'urlaub' ? 'Urlaub' : 'Abwesend';
         l1.append(b);
       }
       const sub = [];
@@ -634,7 +639,7 @@
     for (let i = 1; i < xs.length - 1; i++) doc.line(xs[i], T, xs[i], T + tableH);
     for (let r = 0; r < 31; r++) doc.line(L, T + HH + r * RH, R, T + HH + r * RH);
 
-    const heads = [['Tag'], ['Beginn', 'Uhrzeit'], ['Pause', 'Dauer Std.'], ['Ende', 'Uhrzeit'], ['Dauer: Summe', 'in Stunden'], ['Tätigkeiten']];
+    const heads = [['Tag'], ['Beginn', 'Uhrzeit'], ['Pause', 'Dauer Std.'], ['Ende', 'Uhrzeit'], ['Dauer: Summe', 'in Stunden'], ['Bemerkung']];
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5);
     heads.forEach((h, i) => h.forEach((t, j) => doc.text(t, xs[i] + 1.5, T + 4 + j * 3.6)));
 
@@ -656,7 +661,7 @@
         if (e.taetigkeit) fitCellText(doc, e.taetigkeit, xs[5] + 1.5, top, RH, taetW);
         else if (i.isHol) holText(doc, i.hname || 'Feiertag', xs[5] + 1.5, by);
       } else if (e) {
-        const label = e.typ === 'urlaub' ? 'Urlaub' : 'Krank';
+        const label = e.typ === 'urlaub' ? 'Urlaub' : 'Abwesend';
         fitCellText(doc, e.taetigkeit ? label + ' – ' + e.taetigkeit : label, xs[5] + 1.5, top, RH, taetW);
       } else if (i.isHol) {
         holText(doc, i.hname || 'Feiertag', xs[5] + 1.5, by);
@@ -720,13 +725,15 @@
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
   }
+  // Liefert false, wenn das Teilen abgebrochen wurde, sonst true.
   async function shareOrDownload(blob, name, type) {
     const file = new File([blob], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: name }); return; }
-      catch (e) { if (e.name === 'AbortError') return; console.warn(e); }
+      try { await navigator.share({ files: [file], title: name }); return true; }
+      catch (e) { if (e.name === 'AbortError') return false; console.warn(e); }
     }
     download(blob, name);
+    return true;
   }
 
   // ---------- Monat abschließen ----------
@@ -779,6 +786,7 @@
     if (!rec.signature || !rec.signDate) rec.signDate = isoLocal(new Date());
     $('#fSignDate').value = rec.signDate;
     renderWarnings();
+    $('#exportBackup').classList.add('hidden');
     pdfPromise = null;
     dlgExport.showModal();
     requestAnimationFrame(() => { sig.load(rec.signature); getPdf(); });
@@ -811,9 +819,29 @@
     holCache = {};
     save(); renderAll();
   }
+  // Sicherung immer nur speichern, nie über das Teilen-Menü
   function backup() {
     const blob = new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' });
-    shareOrDownload(blob, 'Stundenzettel-Sicherung_' + isoLocal(new Date()) + '.json', 'application/json');
+    download(blob, 'Stundenzettel-Sicherung_' + isoLocal(new Date()) + '.json');
+    markBackup();
+  }
+  function markBackup() {
+    try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch (e) { console.warn(e); }
+    renderBackupHint();
+  }
+  function hasEntries() {
+    return Object.values(db.months).some((r) => r && r.days && Object.keys(r.days).length > 0);
+  }
+  function renderBackupHint() {
+    const ts = Number(localStorage.getItem(BACKUP_KEY)) || 0;
+    const age = ts ? Math.floor((Date.now() - ts) / 86400000) : null;
+    const show = hasEntries() && (age === null || age >= BACKUP_REMIND_DAYS);
+    $('#backupHint').classList.toggle('hidden', !show);
+    if (show) {
+      $('#backupHintText').textContent = age === null
+        ? 'Noch keine Sicherung erstellt.'
+        : 'Letzte Sicherung vor ' + age + ' Tagen.';
+    }
   }
   function restore(file) {
     const r = new FileReader();
@@ -824,7 +852,9 @@
         if (!confirm('Sicherung laden? Die aktuellen Daten auf diesem Handy werden ersetzt.')) return;
         data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
         db = data; holCache = {};
-        save(); fillSettings(); renderAll();
+        save(); fillSettings();
+        markBackup(); // die Daten entsprechen jetzt einer vorhandenen Sicherungsdatei
+        renderAll();
         alert('Sicherung geladen.');
       } catch (e) { alert('Datei konnte nicht gelesen werden: ' + e.message); }
     };
@@ -885,7 +915,12 @@
   });
   $('#btnShare').addEventListener('click', async () => {
     const { blob, name } = await getPdf();
-    shareOrDownload(blob, name, 'application/pdf');
+    // Nach dem Senden die Sicherung anbieten (eigener Knopf, weil der Tipp fürs Teilen schon verbraucht ist)
+    if (await shareOrDownload(blob, name, 'application/pdf')) $('#exportBackup').classList.remove('hidden');
+  });
+  $('#btnExportBackup').addEventListener('click', () => {
+    backup();
+    $('#exportBackup').classList.add('hidden');
   });
   $('#btnDownload').addEventListener('click', async () => { const { blob, name } = await getPdf(); download(blob, name); });
   $('#btnPreview').addEventListener('click', async () => {
@@ -899,6 +934,7 @@
   ['sName', 'sFirma'].forEach((id) => $('#' + id).addEventListener('change', settingsChanged));
   ['sMariae', 'sFriedensfest'].forEach((id) => $('#' + id).addEventListener('change', settingsChanged));
   $('#btnBackup').addEventListener('click', backup);
+  $('#btnBackupHint').addEventListener('click', backup);
   $('#btnRestore').addEventListener('click', () => $('#fileRestore').click());
   $('#fileRestore').addEventListener('change', (ev) => { if (ev.target.files[0]) restore(ev.target.files[0]); ev.target.value = ''; });
 

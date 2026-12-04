@@ -1,7 +1,7 @@
 // Offline-Cache. Bei Änderungen an der App die Versionsnummer erhöhen:
 // Nur eine neue Versionsnummer lädt neue Dateien, und zwar immer alle zusammen.
 // So passen Oberfläche (index.html) und Programm (app.js) immer zueinander.
-const CACHE = 'stundenzettel-v3';
+const CACHE = 'stundenzettel-v4';
 const ASSETS = [
   './',
   'index.html',
