@@ -24,6 +24,10 @@
     <button id="btnSettings" class="icon" aria-label="Einstellungen">&#9881;</button>
   </header>
   <section id="summary" class="summary" aria-label="Monatssumme"></section>
+  <div id="backupHint" class="backuphint hidden" role="status">
+    <span id="backupHintText"></span>
+    <button type="button" id="btnBackupHint" class="chip">Jetzt sichern</button>
+  </div>
 </div>
 
 <main id="days" class="days"></main>
@@ -46,7 +50,7 @@
       <div class="seg" role="radiogroup" aria-label="Art">
         <label><input type="radio" name="typ" value="arbeit" checked><span>Arbeit</span></label>
         <label><input type="radio" name="typ" value="urlaub"><span>Urlaub</span></label>
-        <label><input type="radio" name="typ" value="krank"><span>Krank</span></label>
+        <label><input type="radio" name="typ" value="krank"><span>Abwesend</span></label>
       </div>
 
       <div id="workFields" class="stack">
@@ -80,7 +84,7 @@
         <div id="calc" class="calc"></div>
       </div>
 
-      <label class="field">Tätigkeiten
+      <label class="field">Bemerkung
         <input type="text" id="fTaet" list="taetList" maxlength="140" autocomplete="off">
       </label>
       <datalist id="taetList"></datalist>
@@ -157,6 +161,12 @@
           <button type="button" id="btnPreview" class="btn">Ansehen</button>
           <button type="button" id="btnDownload" class="btn">Speichern</button>
         </div>
+      </div>
+
+      <div id="exportBackup" class="card hidden">
+        <h3>Daten sichern</h3>
+        <p class="hint">Der Monat ist verschickt. Speichere jetzt auch eine Sicherung deiner Daten auf dem Handy.</p>
+        <button type="button" id="btnExportBackup" class="btn">Sicherung speichern</button>
       </div>
     </div>
   </div>

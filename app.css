@@ -41,6 +41,11 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .summary div { background: #fff; padding: 6px 2px; text-align: center; }
 .summary b { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .summary small { font-size: .7rem; color: var(--muted); }
+.backuphint {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: #fff7ed; border-bottom: 1px solid #fed7aa; color: #9a3412; font-size: .85rem;
+}
+.backuphint span { flex: 1; }
 
 /* Tage */
 .days { padding: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 640px; margin: 0 auto; }

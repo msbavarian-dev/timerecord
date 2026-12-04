@@ -4,13 +4,14 @@ Web-App (PWA) zum Erfassen der täglichen Arbeitszeit auf dem Handy. Am Monatsen
 
 ## Features
 
-- Tageseinträge mit Beginn, Pause, Ende und Tätigkeit, mit "Jetzt"-Button für die aktuelle Uhrzeit
-- Urlaub und Krank als eigene Tagesarten
+- Tageseinträge mit Beginn, Pause, Ende und Bemerkung, mit "Jetzt"-Button für die aktuelle Uhrzeit
+- Urlaub und Abwesend als eigene Tagesarten
 - Automatische Summen: Gesamtstunden, gearbeitete Tage, Sonntags- und Feiertagsstunden, genommener Urlaub
 - Schichten über Mitternacht und bayerische Feiertage werden berücksichtigt
 - PDF-Export mit Unterschrift per Finger, Ansehen, Speichern oder Teilen
 - Funktioniert offline und lässt sich als App auf dem Startbildschirm installieren
-- Keine Cloud und kein Server: Alle Daten bleiben im Browser des Geräts. Über die Einstellungen lässt sich eine Sicherung erstellen.
+- Keine Cloud und kein Server: Alle Daten bleiben im Browser des Geräts.
+- Datensicherung als Datei (über die Einstellungen oder direkt nach dem Versenden des PDFs). Ist die letzte Sicherung älter als 30 Tage, erinnert die App oben daran.
 
 ## Schnellstart
 
